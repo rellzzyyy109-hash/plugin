@@ -1,0 +1,38 @@
+
+name: Build NebulaDeath
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'NebulaDeath-2.0-source.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Extract source
+        run: unzip -q NebulaDeath-2.0-source.zip
+
+      - name: Build plugin
+        working-directory: NebulaDeath-2.0
+        run: mvn -B clean package
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: NebulaDeath-2.0.0
+          path: NebulaDeath-2.0/target/NebulaDeath-2.0.0.jar
+          
